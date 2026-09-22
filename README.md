@@ -34,3 +34,26 @@ Corn is my love letter to the parts of programming I enjoy. I don't view it as t
 
 WIP
 
+## 🌽 What's in a Corn?
+
+This GitHub holds the active development of the five main parts to get Corn running:
+
+### [**Compiler**](./compiler/)
+
+The software that can take your raw `.corn` files and transform them either directly into an executable, library, or our own `.husk` format for easy linking with other Corn projects. 
+
+### [**Runtime**](./corn_rt/)
+
+The barebones runtime features all Corn programs statically link against, written in NASM Assembly.
+
+### [**Standard**](./corn_stdlib/)
+
+The implementation of the Corn standard library to be compiled into a `.husk` file. 
+
+### [**HUSK**](./husk/)
+
+The definition of the `.husk` package file, alongside the CLI for installing and updating Corn packages.
+
+### [**Installer**](./installer/)
+
+The installer which combines all of these features and applies them to your computer. The latest version of the installer can be downloaded from the [releases page](https://github.com/12wdog/Corn/releases).
