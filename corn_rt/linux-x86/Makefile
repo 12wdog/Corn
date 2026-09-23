@@ -4,7 +4,7 @@ ARFLAGS   ?= rcs
 
 SRCDIR    := src
 BUILDDIR  := build
-LIB       := $(BUILDDIR)/libcorn.a
+LIB       := $(BUILDDIR)/corn_rt.a
 
 ASM_SOURCES := $(wildcard $(SRCDIR)/*.asm)
 OBJECTS     := $(patsubst $(SRCDIR)/%.asm,$(BUILDDIR)/%.o,$(ASM_SOURCES))
@@ -21,6 +21,7 @@ $(BUILDDIR)/%.o: $(SRCDIR)/%.asm | $(BUILDDIR)
 
 $(LIB): $(OBJECTS)
 	$(AR) $(ARFLAGS) $@ $^
+	rm -f $(OBJECTS)
 
 clean:
 	rm -rf $(BUILDDIR)
