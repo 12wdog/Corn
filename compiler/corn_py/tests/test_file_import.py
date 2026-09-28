@@ -15,7 +15,7 @@ def test_import_file_returns_file_contents(tmp_path: Path) -> None:
 def test_import_file_reads_existing_program() -> None:
     source = Path(__file__).parent / "test_programs" / "01_main.corn"
 
-    assert import_file(source).splitlines() == ["", "~main:", "    return"]
+    assert import_file(source).splitlines() == ["", "~main:", "    return 0"]
 
 
 def test_import_file_raises_for_missing_file(tmp_path: Path) -> None:

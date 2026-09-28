@@ -53,6 +53,7 @@ def test_tokenize_main_program_kinds() -> None:
         TokenKind.NEWLINE,
         TokenKind.INDENT,
         TokenKind.IDENTIFIER,
+        TokenKind.NUMBER,
         TokenKind.NEWLINE,
         TokenKind.DEDENT,
         TokenKind.EOF,
@@ -68,6 +69,7 @@ def test_tokenize_operations_program_kinds() -> None:
         TokenKind.COLON,
         TokenKind.NEWLINE,
         TokenKind.INDENT,
+        TokenKind.IDENTIFIER,
         TokenKind.NUMBER,
         TokenKind.PLUS,
         TokenKind.NUMBER,
@@ -105,6 +107,18 @@ def test_tokenize_args_program_kinds() -> None:
         TokenKind.PLUS,
         TokenKind.IDENTIFIER,
         TokenKind.NEWLINE,
+        TokenKind.NEWLINE,
+        TokenKind.DEDENT,
+        TokenKind.BUILTIN,
+        TokenKind.COLON,
+        TokenKind.NEWLINE,
+        TokenKind.INDENT,
+        TokenKind.IDENTIFIER,
+        TokenKind.IDENTIFIER,
+        TokenKind.LPAREN,
+        TokenKind.NUMBER,
+        TokenKind.RPAREN,
+        TokenKind.NEWLINE,
         TokenKind.DEDENT,
         TokenKind.EOF,
     ]
@@ -116,22 +130,25 @@ def test_tokenize_namespace_program_kinds() -> None:
 
     expected_kinds = [
         TokenKind.IDENTIFIER,  # namespace
-        TokenKind.IDENTIFIER,  # IO
+        TokenKind.IDENTIFIER,  # Foo
         TokenKind.COLON,
         TokenKind.NEWLINE,
         TokenKind.NEWLINE,
 
         TokenKind.INDENT,
-        TokenKind.IDENTIFIER,  # foo
+        TokenKind.IDENTIFIER,  # bar
         TokenKind.LPAREN,
         TokenKind.IDENTIFIER,  # x
         TokenKind.COLON,
         TokenKind.IDENTIFIER,  # int
         TokenKind.RPAREN,
+        TokenKind.EQUAL,
+        TokenKind.IDENTIFIER,  # int
         TokenKind.COLON,
         TokenKind.NEWLINE,
 
         TokenKind.INDENT,
+        TokenKind.IDENTIFIER,  # return
         TokenKind.IDENTIFIER,  # x
         TokenKind.PLUS,
         TokenKind.IDENTIFIER,  # x
@@ -146,12 +163,69 @@ def test_tokenize_namespace_program_kinds() -> None:
         TokenKind.NEWLINE,
 
         TokenKind.INDENT,
-        TokenKind.IDENTIFIER,  # IO
+        TokenKind.IDENTIFIER,  # return
+        TokenKind.IDENTIFIER,  # Foo
         TokenKind.DOT,
-        TokenKind.IDENTIFIER,  # foo
+        TokenKind.IDENTIFIER,  # bar
         TokenKind.LPAREN,
         TokenKind.NUMBER,
         TokenKind.RPAREN,
+        TokenKind.NEWLINE,
+
+        TokenKind.DEDENT,
+        TokenKind.EOF,
+    ]
+
+    assert_token_kinds(tokens, expected_kinds)
+
+def test_tokenize_pointers() -> None:
+    tokens = tokenize_test_program("06_pointers.corn")
+
+    expected_kinds = [
+        TokenKind.IDENTIFIER,
+        TokenKind.IDENTIFIER,
+        TokenKind.COLON,
+        TokenKind.NEWLINE,
+
+        TokenKind.INDENT,
+        TokenKind.IDENTIFIER,
+        TokenKind.COLON,
+        TokenKind.IDENTIFIER,
+        TokenKind.NEWLINE,
+
+        TokenKind.NEWLINE,
+        TokenKind.DEDENT,
+
+        TokenKind.BUILTIN,
+        TokenKind.COLON,
+        TokenKind.NEWLINE,
+        TokenKind.INDENT,
+
+        TokenKind.IDENTIFIER,
+        TokenKind.IDENTIFIER,
+        TokenKind.COLON,
+        TokenKind.IDENTIFIER,
+        TokenKind.IDENTIFIER,
+        TokenKind.EQUAL,
+        TokenKind.IDENTIFIER,
+        TokenKind.IDENTIFIER,
+        TokenKind.NEWLINE,
+
+        TokenKind.IDENTIFIER,
+        TokenKind.IDENTIFIER,
+        TokenKind.WALRUS,
+        TokenKind.LARROW,
+        TokenKind.IDENTIFIER,
+        TokenKind.NEWLINE,
+
+        TokenKind.IDENTIFIER,
+        TokenKind.IDENTIFIER,
+        TokenKind.COLON,
+        TokenKind.IDENTIFIER,
+        TokenKind.IDENTIFIER,
+        TokenKind.EQUAL,
+        TokenKind.RARROW,
+        TokenKind.IDENTIFIER,
         TokenKind.NEWLINE,
 
         TokenKind.DEDENT,

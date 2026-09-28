@@ -61,7 +61,8 @@ class TokenKind(Enum):
 
     # Other operators
     WALRUS = auto()       # :=
-    ARROW = auto()        # ->
+    RARROW = auto()       # ->
+    LARROW = auto()       # <-
 
 
 @dataclass(frozen=True)
@@ -196,7 +197,8 @@ class Tokenizer:
         ">=": TokenKind.GREATER_EQUAL,
 
         ":=": TokenKind.WALRUS,
-        "->": TokenKind.ARROW,
+        "->": TokenKind.RARROW,
+        "<-": TokenKind.LARROW,
 
         # One character
         "+": TokenKind.PLUS,
@@ -234,13 +236,7 @@ class Tokenizer:
 
         self.indentation_levels: list[int] = [0]
 
-        # Newlines inside (), [] and {} are not considered logical
-        # statement boundaries.
         self.delimiter_depth = 0
-
-    # ------------------------------------------------------------------
-    # Character handling
-    # ------------------------------------------------------------------
 
     def current(self) -> str:
         if self.index >= len(self.source):
@@ -278,12 +274,7 @@ class Tokenizer:
             column=self.column,
         )
 
-    def token(
-        self,
-        kind: TokenKind,
-        text: str,
-        start: Position,
-    ) -> Token:
+    def token(self, kind: TokenKind, text: str, start: Position) -> Token:
         return Token(
             kind=kind,
             text=text,
@@ -292,10 +283,6 @@ class Tokenizer:
                 end=self.position(),
             ),
         )
-
-    # ------------------------------------------------------------------
-    # Character classification
-    # ------------------------------------------------------------------
 
     @staticmethod
     def is_identifier_start(char: str) -> bool:
@@ -309,18 +296,12 @@ class Tokenizer:
     def is_number_start(char: str) -> bool:
         return char.isdigit()
 
-    # ------------------------------------------------------------------
-    # Layout
-    # ------------------------------------------------------------------
-
     def indentation_width(self, prefix: str) -> int:
         indentation = 0
 
         for char in prefix:
             if char == "\t":
-                indentation += self.TAB_WIDTH - (
-                    indentation % self.TAB_WIDTH
-                )
+                indentation += self.TAB_WIDTH - (indentation % self.TAB_WIDTH)
             else:
                 indentation += 1
 
@@ -338,10 +319,6 @@ class Tokenizer:
 
         char = self.current()
 
-        # Blank line.
-        #
-        # Blank lines do not affect indentation. We preserve their
-        # newline as a NEWLINE token.
         if char == "\n":
             newline_start = self.position()
             self.advance()
@@ -357,9 +334,6 @@ class Tokenizer:
             self.at_line_start = True
             return
 
-        # Comment-only line.
-        #
-        # The comment itself is discarded, but the newline remains.
         if char == "#":
             self.skip_comment()
 
@@ -378,11 +352,9 @@ class Tokenizer:
             self.at_line_start = True
             return
 
-        # EOF after indentation/comment.
         if char == self.EOF_CHAR:
             return
 
-        # If we're inside (), [] or {}, indentation is not meaningful.
         if self.delimiter_depth > 0:
             self.at_line_start = False
             return
@@ -438,10 +410,6 @@ class Tokenizer:
 
         self.at_line_start = True
 
-    # ------------------------------------------------------------------
-    # Identifiers
-    # ------------------------------------------------------------------
-
     def tokenize_identifier(self) -> Token:
         start = self.position()
         chars: list[str] = []
@@ -463,14 +431,9 @@ class Tokenizer:
             start,
         )
 
-    # ------------------------------------------------------------------
-    # Builtins
-    # ------------------------------------------------------------------
-
     def tokenize_builtin(self) -> Token:
         start = self.position()
 
-        # Consume '~'.
         self.advance()
 
         chars = ["~"]
@@ -498,28 +461,9 @@ class Tokenizer:
             start,
         )
 
-    # ------------------------------------------------------------------
-    # Numbers
-    # ------------------------------------------------------------------
-
     def tokenize_number(self) -> Token:
         start = self.position()
         chars: list[str] = []
-
-        # Keep numeric syntax mostly intact.
-        #
-        # This allows things such as:
-        #
-        #     123
-        #     1_000
-        #     0xFF
-        #     0b1010
-        #     0o755
-        #
-        # to reach the parser/semantic layer as a single NUMBER token.
-        #
-        # A future implementation can make this more restrictive if
-        # the language gets more specific numeric syntax.
 
         while True:
             char = self.current()
@@ -544,14 +488,9 @@ class Tokenizer:
             start,
         )
 
-    # ------------------------------------------------------------------
-    # Strings
-    # ------------------------------------------------------------------
-
     def tokenize_string(self) -> Token:
         start = self.position()
 
-        # Consume opening quote.
         self.advance()
 
         chars: list[str] = []
@@ -597,10 +536,6 @@ class Tokenizer:
             start,
         )
 
-    # ------------------------------------------------------------------
-    # Comments
-    # ------------------------------------------------------------------
-
     def skip_comment(self) -> None:
         while True:
             char = self.current()
@@ -609,10 +544,6 @@ class Tokenizer:
                 return
 
             self.advance()
-
-    # ------------------------------------------------------------------
-    # Operators / punctuation
-    # ------------------------------------------------------------------
 
     def tokenize_operator(self) -> Token | None:
         start = self.position()
@@ -657,10 +588,6 @@ class Tokenizer:
 
         return None
 
-    # ------------------------------------------------------------------
-    # EOF
-    # ------------------------------------------------------------------
-
     def make_newline(self) -> Token:
         position = self.position()
 
@@ -696,10 +623,6 @@ class Tokenizer:
                 end=position,
             ),
         )
-
-    # ------------------------------------------------------------------
-    # Main tokenizer
-    # ------------------------------------------------------------------
 
     def tokenize(self) -> list[Token]:
         tokens: list[Token] = []
@@ -769,19 +692,6 @@ class Tokenizer:
                 f"at {self.line}:{self.column}"
             )
 
-        # A source file whose last line contains tokens implicitly ends
-        # that logical line.
-        #
-        # This means:
-        #
-        #     foo:
-        #         return
-        #
-        # behaves the same as a file ending in:
-        #
-        #     foo:
-        #         return\n
-        #
         if (
             tokens
             and tokens[-1].kind

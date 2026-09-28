@@ -1,7 +1,7 @@
-namespace IO:
+namespace Foo:
 
-    foo(x : int):
-        x + x
+    bar(x : int) = int:
+        return x + x
 
 ~main:
-    IO.foo(5)
+    return Foo.bar(5)
