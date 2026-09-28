@@ -1,0 +1,7 @@
+namespace IO:
+
+    foo(x : int):
+        x + x
+
+~main:
+    IO.foo(5)
