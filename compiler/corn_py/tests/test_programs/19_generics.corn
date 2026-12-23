@@ -1,0 +1,42 @@
+struct Foo<T>:
+    bar : T
+    baz : float
+
+type Animal<T>: # Even though only Cat uses the generic, the full animal type needs to be declared generic.
+
+    age : int
+    name : String
+
+    struct Dog:
+        breed : String
+
+        bark() = String:
+            return "Woof!"
+    
+    struct Cat:
+        favorite : T
+
+        hiss() = String:
+            return "HISSSSS!!!"
+
+    
+    pet() = String:
+        self is Dog:
+            return "*Pant pant*"
+        self is Cat:
+            return "*purr*"
+    
+    get_age() = int:
+        return self.age
+
+~main:
+    var foo_1 := Foo<int>{
+        .bar=5
+        .baz=3.2
+    }
+
+    var foo_2 := Foo<Animal<float>>{
+        .bar=Cat{
+            .favorite=foo_1.baz
+        }
+    }

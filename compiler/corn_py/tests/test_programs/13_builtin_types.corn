@@ -1,0 +1,22 @@
+~main:
+    var int_arr1 : int[5] = [] # empty static array of 5 ints, default initialized to 0s
+    var int_arr2 : int[] = [5, 1, 2] # default initialized static array of 3 ints
+    var int_arr3 := [1, 2, 3] # implicit typed default initialized static array of ints
+
+    var int_list1 : List<int> = [] # empty dynamic array of ints
+    var int_list2 : List<int> = [2, 3, 5] # default initialized dynamic array. backing size is a multiple of 2 (4 in this case)
+    var int_list3 : List = [5, 2] # half-typed default initialized dynamic array of ints
+    var int_list4 := List[3, 1, 2] # implicit typed default initialized dynamic array of ints
+
+    var dict1 : Dictionary<int, String> = {}
+    var dict2 : Dictionary<int, String> = {
+        1: "Hello, world!",
+        2: "world, Hello!"
+    }
+    var dict3 : Dictionary = {
+        3: "Goodbye, world!"
+    }
+    var dict4 := {
+        "Hello!": 52
+    }
+    return 0

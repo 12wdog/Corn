@@ -1,0 +1,4 @@
+namespace Foo:
+
+    bar(x : int) = int:
+        return x + x

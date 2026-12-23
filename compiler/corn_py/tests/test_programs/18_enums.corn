@@ -1,0 +1,32 @@
+enum FooEnum:
+    Foo # enums can also be given values, with "Foo = 0". An enum's value must be an integer, but can be any valid size.
+    Bar
+    Baz
+    Qux
+
+~Maskable_Enum  # directive telling the compiler that this enum is allowed to be used in a Mask
+                # Useful for enums in libraries so the compiler doesn't have to check multiple times.
+enum BarEnum:
+    ~iota: 1 << ~iota # This defines an auto enumeration form, where iota is the index of the enum, starting at 0
+    Foo # 1
+    Bar # 2
+    Baz # 4
+    Qux # 8
+
+struct FooStruct:
+    foo_enum : FooEnum  # An enum will take up the fewest bytes needed to encode any possible enum value.
+                        # In this case, it's 1 byte
+    
+    bar_enum : Mask<BarEnum>    # Normally, an enum must be one of its defined values.
+                                # A Mask means that you can add enums together and store multiple enums in one variable.
+                                # Each enum value in an enum must pass "a & b == 0" for the enum to be allowed to be used in a mask
+
+~main:
+    var foo_enum := FooEnum.Foo 
+
+    var foo := FooStruct{
+        .foo_enum=Foo           # If the enum type can be inferred, then it isn't required. Since foo_enum is of type FooEnum, you can just write the actual enum you want.
+        .bar_enum= Foo + Bar    # Masks use simple addition and subtraction to add or remove enums. subtracting an enum that isn't in a mask does nothing.
+    }
+
+    return int(foo.bar_enum)    # enums and mask enums can be cast to an integer type (byte, word, int, quad), but integer types cannot be cast to an enum. Compiler will give a warning if you try to cast an enum to an integer type that is too small.

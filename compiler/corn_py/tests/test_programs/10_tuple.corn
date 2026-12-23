@@ -1,0 +1,10 @@
+import from Standard
+
+foo(x : int) = int, String:
+    var tup : Tuple<int, String> = x + x, "Hello, world!"   # can do half typing with a tuple, such as "var tup : Tuple = x + x, "Hello, world!""
+    return tup                                              # could also just do "return x + x, "Hello, world!"
+
+~main:
+    var num, str := foo(5)
+    IO.print(str)
+    return num

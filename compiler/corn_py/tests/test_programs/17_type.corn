@@ -1,0 +1,59 @@
+include from Standard
+
+type Animal:
+
+    age : int
+    name : String
+
+    struct Dog:
+        breed : String
+
+        bark() = String:
+            return "Woof!"
+    
+    struct Cat:
+        lives : int
+
+        hiss() = String:
+            return "HISSSSS!!!"
+
+    
+    pet() = String:
+        self is Dog:
+            return "*Pant pant*"
+        self is Cat:
+            return "*purr*"
+    
+    get_age() = int:
+        return self.age
+
+~main:
+    var dog := new Dog{
+        .age=7
+        .name="Fido"
+        .breed="German Shepard"
+    } 
+    
+    # dog is type "owned ptr Dog", not "owned ptr Animal", but it can be used anywhere Animal could be used.
+
+    IO.print(dog.pet()) # prints "*Pant pant*"
+    do_action(dog)
+
+    var cat : owned Animal = new Cat{
+        .age=3
+        .name="mittens"
+        .lives=9
+    }
+
+    # cat is type "owned ptr Animal" because it's specified. "cat.hiss()" is not valid, since cat is an animal. A type check must be done first.
+    cat is Cat:
+        # now the compiler temporarily accepts that cat can treated as an "owned ptr Cat" because this can only be accessed if cat is type Cat.
+        IO.print(cat.hiss())
+    
+    var animal : Animal = Dog{} # here, animal is on the stack with enough bytes reserved to store any Animal, even if Dog doesn't use all of it.
+
+do_action(animal : view Animal):
+    animal is Dog:
+        IO.print(animal.bark())
+    animal is Cat:
+        IO.print(animal.hiss())

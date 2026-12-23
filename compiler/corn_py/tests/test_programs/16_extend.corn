@@ -1,0 +1,38 @@
+import from Standard
+
+struct Foo:
+    bar : int
+
+    foo_func() = String:
+        return "I am a Foo!"
+    
+    # Important note, functions defined like this are not virtual and cannot be overridden. Struct functions in corn
+    # are just a shorthand for "foo_func(self : view ptr Foo) = String".
+    # to define a virtual function, declare it as a variable like this:
+    # foo_other_func : function[(view ptr Foo, String) = String]
+
+struct Baz extends Foo:
+    qux : float
+
+    baz_func() = String:
+        return "I am a Baz!"
+
+# "extends" is quite literal, it takes the memory layout of the struct Foo and extends it to add the new fields.
+# Effectively the same thing as composition, however it allows for some shorthands, such as compiler smart conversions.
+# Important to note that there isn't any upcasting, you cannot have a Foo and tell if it is a Baz. All extends does is
+# append more data to the struct the extended struct's data.
+
+~main:
+    var baz := Baz{
+        .bar=3
+        .qux=4.5
+    }
+
+    IO.print(baz.foo_func())
+    IO.print(baz.baz_func())
+
+    IO.print(foo_only_function(baz))
+
+
+foo_only_function(foo : Foo) = String:
+    return Format.fstring("I got a Foo with bar = %d!", foo.bar)

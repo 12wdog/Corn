@@ -1,0 +1,8 @@
+import from Standard
+
+~main(args : String[]) = int:
+    if args.size < 1:
+        return 1
+    
+    IO.print(args[0])
+    return 0

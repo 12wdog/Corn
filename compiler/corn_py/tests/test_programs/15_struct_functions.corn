@@ -1,0 +1,26 @@
+struct Foo:
+    bar : int
+    baz : float
+
+    ~create(bar : int): # Disables the default struct initializer, must use this constructor format.
+        self.bar = bar
+        self.baz = float(bar)
+        return self # Optional but allowed.
+    
+    ~create(baz : float) # Multiple constructors can be defined. 
+        self.baz = baz
+        self.bar = int(baz)
+    
+    ~create: # 0 parameter initializer, for "var foo := Foo"
+        self.bar = 0
+        self.baz = 0
+    
+    add(foo : view Foo):
+        self.bar += foo.bar
+        self.baz += foo.baz
+
+~main:
+    var foo1 := Foo
+    var foo2 := new Foo(3.5)
+    foo1.add(foo2)
+    return foo1.bar

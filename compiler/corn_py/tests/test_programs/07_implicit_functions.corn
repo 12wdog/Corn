@@ -1,0 +1,10 @@
+foo(x : int):
+    return
+
+bar:
+    foo(5)
+    return
+
+~main:
+    bar()
+    return 0

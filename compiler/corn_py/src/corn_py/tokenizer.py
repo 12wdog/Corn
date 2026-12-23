@@ -77,95 +77,8 @@ class Token:
     def is_text(self, text: str) -> bool:
         return self.text == text
 
-
-class TokenStream:
-    def __init__(self, tokens: list[Token]):
-        self.tokens = list(tokens)
-        self.index = 0
-
-    def current(self) -> Token:
-        return self.peek(0)
-
-    def peek(self, offset: int = 0) -> Token:
-        index = self.index + offset
-
-        if index >= len(self.tokens):
-            return self.tokens[-1]
-
-        return self.tokens[index]
-
-    def advance(self) -> Token:
-        token = self.current()
-
-        if token.kind is not TokenKind.EOF:
-            self.index += 1
-
-        return token
-
-    @staticmethod
-    def _format_kinds(kinds: tuple[TokenKind, ...]) -> str:
-        return ", ".join(kind.name for kind in kinds)
-
-    @staticmethod
-    def _format_texts(texts: tuple[str, ...]) -> str:
-        return ", ".join(repr(text) for text in texts)
-
-    def is_kind(self, kind: TokenKind) -> bool:
-        return self.current().kind is kind
-
-    def is_text(self, text: str) -> bool:
-        return self.current().text == text
-
-    def match_kind(self, *kinds: TokenKind) -> bool:
-        return self.current().kind in kinds
-
-    def match_text(self, *texts: str) -> bool:
-        return self.current().text in texts
-
-    def consume_kind(self, kind: TokenKind) -> Token | None:
-        if self.is_kind(kind):
-            return self.advance()
-
-        return None
-
-    def consume_text(self, text: str) -> Token | None:
-        if self.is_text(text):
-            return self.advance()
-
-        return None
-
-    def expect_kind(self, *kinds: TokenKind) -> Token:
-        if not kinds:
-            raise TypeError("expect_kind() requires at least one TokenKind")
-
-        token = self.current()
-
-        if token.kind not in kinds:
-            raise SyntaxError(
-                f"expected token kind to be one of "
-                f"{self._format_kinds(tuple(kinds))}, got "
-                f"{token.kind.name} at "
-                f"{token.span.start.line}:{token.span.start.column}"
-            )
-
-        return self.advance()
-
-    def expect_text(self, *texts: str) -> Token:
-        if not texts:
-            raise TypeError("expect_text() requires at least one text value")
-
-        token = self.current()
-
-        if token.text not in texts:
-            raise SyntaxError(
-                f"expected token text to be one of "
-                f"{self._format_texts(tuple(texts))}, got "
-                f"{token.text!r} at "
-                f"{token.span.start.line}:{token.span.start.column}"
-            )
-
-        return self.advance()
-
+    def print_start(self) -> str:
+        return f"({self.span.start.line}:{self.span.start.column})"
 
 class Tokenizer:
     EOF_CHAR = "\0"
@@ -395,10 +308,6 @@ class Tokenizer:
     def tokenize_newline(self, tokens: list[Token]) -> None:
         start = self.position()
         self.advance()
-
-        # Newlines inside delimiters are ignored.
-        if self.delimiter_depth > 0:
-            return
 
         tokens.append(
             self.token(

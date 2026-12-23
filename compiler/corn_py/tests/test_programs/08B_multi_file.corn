@@ -1,0 +1,4 @@
+include Foo from ./08A_multi_file.corn
+
+~main:
+    return Foo.bar(5)

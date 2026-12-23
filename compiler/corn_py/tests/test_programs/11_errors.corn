@@ -1,0 +1,17 @@
+foo(x : int) = int, Error:
+    if x < 0:
+        return Error{
+            .type=ErrorType.InvalidArgumentError,
+            .message="X cannot be less than 0."
+            }
+    
+    return x + x            # If a function has a Type, Error return type, then one or the other can be included, and the other can be ignored.
+                            # Error also has a special None case. None as an Error is a "No Error" return type, effectively a zero initialized error. None cannot typically be used as a zero initialized struct, this is unique to Error.
+                            # You could also do "return Error", the default zero initialized struct constructor, or "return Error{.type=ErrorType.NoError}" to specify it's a no error. 
+
+~main:
+    var res, err := foo(-5)
+    if err:                 # Error has a special boolean check. If the type is NoError, it returns false, otherwise true. Structs cannot typically be used as boolean values, Error is a special case
+                            # Additionally, if a function returns an error, the error type must be checked to ensure it is NoError before using the value.
+        err.panic()
+    return res
